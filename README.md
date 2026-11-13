@@ -5,9 +5,9 @@
 [![Model](https://img.shields.io/badge/AI%20Engine-Qwen%202.5%20(Local)-purple.svg)]()
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Air--Gapped-success.svg)]()
 
-> **The 100% Private, On-Device AI Terminal Assistant for Any Document.**  
-> Turn your PDFs and PowerPoint presentations into an instant, searchable knowledge base right in your terminal.  
-> Zero cloud calls. No corporate data leaks. Zero API costs. Built for macOS, Windows, and Linux with local Qwen 2.5.
+> **The 100% Private, On-Device AI Terminal Assistant for Any Document or Web Link.**  
+> Turn your PDFs, PowerPoint presentations, and Confluence / web links into an instant, searchable knowledge base right in your terminal.  
+> Zero cloud calls for AI inference. No corporate data leaks. Zero API costs. Built for macOS, Windows, and Linux with local Qwen 2.5.
 
 ---
 
@@ -37,26 +37,75 @@ Uploading confidential internal files to cloud AI tools like ChatGPT or Gemini r
 
 ---
 
-### 🌐 Confluence & Web Page Ingestion
+## 🌐 Confluence & Web Link Ingestion (How It Works)
 
-PrivateDesk allows you to index documentation portals, wikis, and web pages:
+In addition to local `.pdf` and `.pptx` files, PrivateDesk can ingest **documentation portals, internal Confluence wikis, handbooks, and web articles** directly by URL and store them in your local Knowledge Vault for 100% offline querying.
+
+### 3 Ways to Add a Link
 
 ```bash
-# 1. Ingest an entire Confluence page (auto-split into sub-topics)
-/upload https://confluence.company.com/pages/it-policies
-
-# 2. Ingest ONLY a specific topic using an anchor hash
-/upload https://confluence.company.com/pages/it-policies#laptop-loans
-
-# 3. Direct URL paste in interactive chat (auto-detected)
+# 1. Direct URL paste in interactive chat (no command needed — auto-detected!)
 > https://docs.python.org/3/tutorial/errors.html
+
+# 2. Using /upload (or /add) in interactive mode — full page or targeted #anchor
+> /upload https://confluence.company.com/pages/it-policies
+> /upload https://confluence.company.com/pages/it-policies#laptop-loans
+
+# 3. Directly from your terminal shell (supports multiple URLs + local files at once)
+$ privatedesk --upload https://confluence.company.com/pages/it-policies ~/SOPs/VPN_Guide.pdf
 ```
 
-When you add a link:
-1. **PrivateDesk fetches and extracts clean Markdown** (headings, paragraphs, lists, and tables).
-2. **Displays a structured breakdown** of all extracted sub-topics so you immediately know what PrivateDesk learned.
-3. **If an anchor `#topic` is provided**, it extracts **only that sub-part**, keeping the vault focused.
-4. **Stored 100% offline** in your local Knowledge Vault, so you can query it anywhere without internet or VPN access!
+### How Link Ingestion Works Under the Hood
+
+1. **Clean HTML-to-Markdown Conversion:**
+   * PrivateDesk fetches the URL (up to 5 MB) and runs it through a built-in HTML parser (`ConfluenceHTMLParser`).
+   * Boilerplate noise (`<nav>`, `<header>`, `<footer>`, `<aside>`, `<script>`, `<style>`, forms, and sidebars) is stripped automatically.
+   * Paragraphs, inline formatting, nested bullet lists, and HTML `<table>` grids are converted into clean **Markdown text and Markdown tables** so the local LLM can reason over structured data accurately.
+2. **Automatic Sub-Topic Splitting (`H1`–`H4`):**
+   * Every `<h1>` through `<h4>` heading starts a new logical **section (sub-topic)** with its own anchor ID (`id`/`name` attributes or Confluence header anchors).
+   * After fetching, PrivateDesk prints a numbered breakdown of every extracted sub-topic and its chunk count so you immediately see what was indexed.
+3. **Targeted Sub-Topic Extraction (`#anchor`):**
+   * If you include a `#fragment` at the end of a link (e.g. `https://.../it-policies#laptop-loans`), PrivateDesk matches it against HTML anchor IDs, Confluence section anchors, or slugified heading titles and indexes **only that specific section** (`[Web] <Page Title> - <Section Title>`).
+   * If the requested `#anchor` does not exist on the page, PrivateDesk notifies you and gracefully indexes the full page instead.
+4. **100% Offline Caching & Deep-Link Citations:**
+   * Extracted sections are chunked and saved into `~/.privatedesk/store.json` (`doc_type="web"`). Once indexed, you can disconnect from Wi-Fi or VPN and query the content completely offline.
+   * When answering your questions, PrivateDesk cites the exact **web document title, section name, and deep-link URL** (`https://...#section`).
+
+### Example: Indexing a Full Page vs. a Targeted `#anchor`
+
+```text
+> https://confluence.company.com/pages/it-policies
+
+🌐 Detected web URL: https://confluence.company.com/pages/it-policies
+🌐 Fetching web document: https://confluence.company.com/pages/it-policies ...
+
+✔ Web Document Extracted: IT Support Policies
+  📍 Source URL: https://confluence.company.com/pages/it-policies
+
+📑 Extracted 3 Sub-topics / Sections:
+  1. Overview (1 chunks)
+  2. Laptop Loans (2 chunks)
+  3. 2FA Reset Procedure (1 chunks)
+
+🎉 Successfully indexed into Knowledge Vault (4 total chunks).
+💡 You can now ask questions about any of these topics! (e.g., "Tell me about Overview")
+```
+
+```text
+> /upload https://confluence.company.com/pages/it-policies#laptop-loans
+
+🌐 Fetching web document: https://confluence.company.com/pages/it-policies#laptop-loans ...
+
+✔ Targeted Topic Extracted: "Laptop Loans"
+  📍 Document: IT Support Policies
+  📍 Source URL: https://confluence.company.com/pages/it-policies#laptop-loans
+
+📑 Extracted Section:
+  • Laptop Loans (2 chunks)
+
+🎉 Only this targeted topic was added to the Knowledge Vault.
+💡 You can now ask questions specifically about "Laptop Loans"!
+```
 
 ---
 
@@ -81,8 +130,8 @@ cd PrivateDesk
 ```
 
 ### What the installer does:
-1. Verifies Python 3.10+ and sets up an isolated environment at `~/.privatedesk/venv`.
-2. Installs lightweight document parsers (`pypdf`, `python-pptx`, `requests`).
+1. Verifies Python 3.9+ and sets up an isolated environment at `~/.privatedesk/venv`.
+2. Installs lightweight document & web parsers (`pymupdf`, `pypdf`, `python-pptx`, `requests`).
 3. Verifies [Ollama](https://ollama.com) and pulls the compact `qwen2.5:1.5b` model (~986 MB).
 4. Creates the global `privatedesk` command and configures your system PATH.
 
@@ -218,12 +267,15 @@ privatedesk
 ```text
 ╭──────────────────────────────────────────────────────────────╮
 │  PrivateDesk CLI v2.0.0 — 100% Offline AI Assistant (Qwen 2.5)   │
-│  Commands: /upload <file>, /docs, /clear, /help, /exit           │
+│  Commands: /upload <path/url>, /docs, /clear, /help, /exit       │
 ╰──────────────────────────────────────────────────────────────╯
 [Vault: 2 document(s) loaded • 32 indexed chunks]
 
 > /upload [drag & drop any PDF or PPTX from Finder]
 ✔ Successfully indexed: Team_Playbook.pdf (18 pages, 22 chunks)
+
+> https://confluence.company.com/pages/dev-onboarding#local-setup
+✔ Targeted Topic Extracted: "Local Setup" (3 chunks)
 
 > How do we provision new developer accounts?
 ...
@@ -257,22 +309,27 @@ Get-Clipboard | privatedesk "Summarize this email and draft a 3-bullet resolutio
 
 ---
 
-### Mode 4: Batch Upload Files from Command Line
-Index all your team documents in one go:
+### Mode 4: Batch Upload Files, Folders & Web Links from Command Line
+Index local PDFs, PowerPoint decks, folders, and web/Confluence URLs in one go:
 
 ```bash
-privatedesk --upload ~/Documents/SOPs/*.pdf ~/Desktop/Slides/*.pptx
+privatedesk --upload ~/Documents/SOPs/*.pdf ~/Desktop/Slides/*.pptx https://confluence.company.com/pages/it-policies
 ```
 
 ---
 
-## 📁 Finder Drag-and-Drop File Upload
+## 📁 Finder Drag-and-Drop & Direct URL Paste
 
-In macOS Terminal, you can **drag and drop any PDF or PPTX file directly from Finder into the terminal window**. PrivateDesk automatically unescapes backslashes, spaces, and brackets:
+In interactive mode, you don't even need to type `/upload` — you can **drag and drop any PDF, PPTX, or folder directly from Finder / Explorer**, or **paste any `http://` / `https://` link** straight into the prompt. PrivateDesk automatically detects paths and URLs, unescapes shell backslashes/spaces/brackets, and indexes them immediately:
 
 ```text
-> /upload [drag & drop 'Company_Onboarding.pptx' from Finder]
+> [drag & drop 'Company_Onboarding.pptx' from Finder]
+📁 Detected input path: /Users/alex/Downloads/Company_Onboarding.pptx
 ✔ Successfully indexed: Company_Onboarding.pptx (16 slides, 16 chunks)
+
+> https://docs.python.org/3/tutorial/errors.html#handling-exceptions
+🌐 Detected web URL: https://docs.python.org/3/tutorial/errors.html#handling-exceptions
+✔ Targeted Topic Extracted: "Handling Exceptions" (2 chunks)
 ```
 
 ---
