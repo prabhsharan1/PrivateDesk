@@ -200,15 +200,49 @@ def setup_autocomplete():
         pass
 
 
+def _short_cwd() -> str:
+    """Current directory with the home folder abbreviated to ~ (like Claude Code's header)."""
+    try:
+        cwd = Path.cwd()
+        home = Path.home()
+        try:
+            return "~/" + cwd.relative_to(home).as_posix() if cwd != home else "~"
+        except ValueError:
+            return str(cwd)
+    except Exception:
+        return ""
+
+
+def print_logo():
+    """Prints the PrivateDesk 'D' mark (a D with a pin/node inside) next to the product name."""
+    W = "\033[97m"  # bright white, matches the white-on-dark brand mark
+    icon = [
+        f"{W}██████▄▄ {RESET}",
+        f"{W}██    ▀██{RESET}",
+        f"{W}██  {CYAN}●{W}  ██{RESET}",
+        f"{W}▀▀ {CYAN}╱{W}  ▄██{RESET}",
+        f"{W} ▀▀▀▀▀▀▀ {RESET}",
+    ]
+    text = [
+        "",
+        f"{BOLD}PrivateDesk{RESET} {DIM}v{VERSION}{RESET}",
+        f"{DIM}100% Offline AI Assistant · Qwen 2.5{RESET}",
+        f"{DIM}{_short_cwd()}{RESET}",
+        "",
+    ]
+    print()
+    for icon_line, text_line in zip(icon, text):
+        print(f"  {icon_line}   {text_line}".rstrip())
+    print()
+
+
 def print_banner(retriever: DocumentRetriever):
     """Displays the Claude Code inspired welcome banner and quick command menu."""
     docs = retriever.list_documents()
     total_chunks = len(retriever.chunks)
     
-    print(f"{CYAN}╭──────────────────────────────────────────────────────────────╮{RESET}")
-    print(f"{CYAN}│{RESET}  {BOLD}PrivateDesk CLI{RESET} {DIM}v{VERSION}{RESET} — 100% Offline AI Assistant (Qwen 2.5)   {CYAN}│{RESET}")
-    print(f"{CYAN}╰──────────────────────────────────────────────────────────────╯{RESET}")
-    
+    print_logo()
+
     if docs:
         print(f"  {GREEN}●{RESET} {BOLD}Vault:{RESET} {len(docs)} document(s) loaded • {total_chunks} indexed chunks")
     else:

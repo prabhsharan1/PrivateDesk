@@ -1,9 +1,13 @@
-# 🛡️ PrivateDesk
+<p align="center">
+  <img src="assets/logo.png" alt="PrivateDesk Logo" width="850">
+</p>
 
-[![Installer tests](https://github.com/prabhsharan1/PrivateDesk/actions/workflows/install-test.yml/badge.svg)](https://github.com/prabhsharan1/PrivateDesk/actions/workflows/install-test.yml)
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue.svg)]()
-[![Model](https://img.shields.io/badge/AI%20Engine-Qwen%202.5%20(Local)-purple.svg)]()
-[![Privacy](https://img.shields.io/badge/Privacy-100%25%20Air--Gapped-success.svg)]()
+<p align="center">
+  <a href="https://github.com/prabhsharan1/PrivateDesk/actions/workflows/install-test.yml"><img src="https://github.com/prabhsharan1/PrivateDesk/actions/workflows/install-test.yml/badge.svg" alt="Installer tests"></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue.svg" alt="Platform">
+  <img src="https://img.shields.io/badge/AI%20Engine-Qwen%202.5%20(Local)-purple.svg" alt="Model">
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Air--Gapped-success.svg" alt="Privacy">
+</p>
 
 > **The 100% Private, On-Device AI Terminal Assistant for Any Document or Web Link.**  
 > Turn your PDFs, PowerPoint presentations, and Confluence / web links into an instant, searchable knowledge base right in your terminal.  
@@ -265,11 +269,13 @@ privatedesk
 ```
 
 ```text
-╭──────────────────────────────────────────────────────────────╮
-│  PrivateDesk CLI v2.0.0 — 100% Offline AI Assistant (Qwen 2.5)   │
-│  Commands: /upload <path/url>, /docs, /clear, /help, /exit       │
-╰──────────────────────────────────────────────────────────────╯
-[Vault: 2 document(s) loaded • 32 indexed chunks]
+  ██████▄▄
+  ██    ▀██   PrivateDesk v2.1.0
+  ██  ●  ██   100% Offline AI Assistant · Qwen 2.5
+  ▀▀ ╱  ▄██   ~/Documents
+   ▀▀▀▀▀▀▀
+
+  ● Vault: 2 document(s) loaded • 32 indexed chunks
 
 > /upload [drag & drop any PDF or PPTX from Finder]
 ✔ Successfully indexed: Team_Playbook.pdf (18 pages, 22 chunks)
