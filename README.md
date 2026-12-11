@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="PrivateDesk Logo" width="850">
+  <img src="assets/PD.png" alt="PrivateDesk Logo" width="850">
 </p>
 
 <p align="center">
